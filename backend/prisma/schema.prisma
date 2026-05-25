@@ -1,0 +1,198 @@
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  NORMAL_USER
+  PARENT_GUARDIAN
+  EMERGENCY_CONTACT
+  COMMUNITY_VOLUNTEER
+  NGO_PARTNER
+  POLICE_AUTHORITY
+  SUPER_ADMIN
+  MODERATOR
+}
+
+enum AlertStatus {
+  ACTIVE
+  RESOLVED
+  FALSE_ALARM
+}
+
+enum EvidenceType {
+  AUDIO
+  VIDEO
+  PHOTO
+}
+
+enum DangerZoneType {
+  UNLIT_STREET
+  HIGH_CRIME
+  HARASSMENT_HOTSPOT
+  COMMUNITY_WARNING
+  SCHOOL_ZONE
+  SAFE_ZONE
+}
+
+model User {
+  id              String           @id @default(uuid())
+  name            String
+  email           String           @unique
+  phone           String           @unique
+  passwordHash    String
+  role            Role             @default(NORMAL_USER)
+  pinCode         String?          // 4-digit PIN for quick cancel or unlock
+  trustedDevices  String[]         // List of hashed trusted device IDs
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  
+  // Relations
+  sosAlerts       SosAlert[]       @relation("VictimAlerts")
+  assignedAlerts  SosAlert[]       @relation("PoliceAssignments")
+  trustedContacts TrustedContact[] @relation("UserTrustedContacts")
+  asContactIn     TrustedContact[] @relation("ContactUsers")
+  safeJourneys    SafeJourney[]
+  dangerReports   DangerZone[]     @relation("ReportedBy")
+  volunteerInfo   VolunteerVerification?
+  auditLogs       AuditLog[]
+  children        ChildSafety[]    @relation("ParentChildren")
+}
+
+model ChildSafety {
+  id              String           @id @default(uuid())
+  name            String
+  pairingCode     String           @unique
+  parent          User             @relation("ParentChildren", fields: [parentId], references: [id])
+  parentId        String
+  geofenceLat     Float?
+  geofenceLng     Float?
+  geofenceRadius  Float?           // Radius in meters
+  lastLatitude    Float?
+  lastLongitude   Float?
+  lastActiveTime  DateTime?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+}
+
+model TrustedContact {
+  id             String   @id @default(uuid())
+  user           User     @relation("UserTrustedContacts", fields: [userId], references: [id])
+  userId         String
+  contactUser    User?    @relation("ContactUsers", fields: [contactUserId], references: [id])
+  contactUserId  String?
+  name           String
+  phone          String
+  priorityOrder  Int      @default(1)
+  notifyOnSOS    Boolean  @default(true)
+  allowLiveTrack Boolean  @default(true)
+  createdAt      DateTime @default(now())
+}
+
+model SosAlert {
+  id             String        @id @default(uuid())
+  victim         User          @relation("VictimAlerts", fields: [victimId], references: [id])
+  victimId       String
+  status         AlertStatus   @default(ACTIVE)
+  startLatitude  Float
+  startLongitude Float
+  currentLatitude Float
+  currentLongitude Float
+  silentMode     Boolean       @default(false)
+  triggerSource  String        @default("PANIC_BUTTON")
+  policeNotes    String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  // Assignments & Logs
+  responders     User[]        @relation("PoliceAssignments")
+  evidence       Evidence[]
+  trackingHistory LocationHistory[]
+}
+
+model LocationHistory {
+  id        String   @id @default(uuid())
+  alert     SosAlert @relation(fields: [alertId], references: [id], onDelete: Cascade)
+  alertId   String
+  latitude  Float
+  longitude Float
+  speed     Float?
+  timestamp DateTime @default(now())
+}
+
+model Evidence {
+  id            String       @id @default(uuid())
+  alert         SosAlert     @relation(fields: [alertId], references: [id], onDelete: Cascade)
+  alertId       String
+  type          EvidenceType
+  fileUrl       String
+  fileHash      String       // SHA-256 for integrity check
+  encryptedKey  String       // Encrypted envelope key
+  gpsLatitude   Float?
+  gpsLongitude  Float?
+  capturedAt    DateTime
+  uploadedAt    DateTime     @default(now())
+}
+
+model SafeJourney {
+  id              String    @id @default(uuid())
+  user            User      @relation(fields: [userId], references: [id])
+  userId          String
+  startLat        Float
+  startLng        Float
+  destLat         Float
+  destLng         Float
+  currentLat      Float?
+  currentLng      Float?
+  eta             DateTime
+  deviationAlert  Boolean   @default(false)
+  abnormalStop    Boolean   @default(false)
+  checkInInterval Int       @default(30) // check-in in minutes
+  lastCheckIn     DateTime?
+  completedAt     DateTime?
+  createdAt       DateTime  @default(now())
+}
+
+model DangerZone {
+  id          String         @id @default(uuid())
+  reporter    User?          @relation("ReportedBy", fields: [reporterId], references: [id])
+  reporterId  String?
+  name        String
+  description String
+  latitude    Float
+  longitude   Float
+  radius      Float          @default(100) // influence radius in meters
+  riskScore   Float          @default(5.0) // 1-10 risk scaling
+  type        DangerZoneType @default(COMMUNITY_WARNING)
+  isApproved  Boolean        @default(false)
+  createdAt   DateTime       @default(now())
+}
+
+model VolunteerVerification {
+  id           String   @id @default(uuid())
+  user         User     @relation(fields: [userId], references: [id])
+  userId       String   @unique
+  idProofUrl   String
+  vettedBy     String?  // Admin User ID
+  isVerified   Boolean  @default(false)
+  currentLat   Float?
+  currentLng   Float?
+  isActiveNow  Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  user       User?    @relation(fields: [userId], references: [id])
+  userId     String?
+  action     String   // e.g. "VIEW_EVIDENCE", "RESOLVE_ALERT", "AUTH_LOGIN"
+  details    String
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+}

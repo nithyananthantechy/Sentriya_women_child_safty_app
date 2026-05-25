@@ -1,0 +1,811 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SENTRIYA - Unified Safety Command Center</title>
+  <!-- Modern Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=Outfit:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Leaflet Map CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <!-- Custom Design Styles -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- App Wrapper -->
+  <div class="app-container">
+    
+    <!-- Top Brand Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="logo-icon"><i class="fa-solid fa-shield-halved"></i></div>
+        <div>
+          <h1>SENTRIYA</h1>
+          <span class="sub-brand">NSK Groups | SENTRIYA</span>
+        </div>
+      </div>
+      
+      <!-- System Notification Status -->
+      <div class="system-status">
+        <span class="pulse-indicator green"></span>
+        <span class="status-label">API Server: Connected</span>
+        <div class="sim-badge">Simulation Mode</div>
+      </div>
+    </header>
+
+    <!-- Main Workspace Layout -->
+    <div class="workspace">
+      
+      <!-- Navigation Sidebar -->
+      <aside class="sidebar">
+        <nav class="nav-menu">
+          <button class="menu-btn active" data-tab="simulator-tab" id="btn-simulator">
+            <i class="fa-solid fa-mobile-screen-button"></i>
+            <span>App Simulator</span>
+          </button>
+          
+          <button class="menu-btn" data-tab="police-tab" id="btn-police">
+            <i class="fa-solid fa-building-shield"></i>
+            <span>Police Dispatch</span>
+            <span class="badge red-badge" id="police-alert-badge" style="display:none;">0</span>
+          </button>
+          
+          <button class="menu-btn" data-tab="ngo-tab" id="btn-ngo">
+            <i class="fa-solid fa-hands-holding-child"></i>
+            <span>NGO Support</span>
+          </button>
+          
+          <button class="menu-btn" data-tab="admin-tab" id="btn-admin">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>Admin Console</span>
+          </button>
+          
+          <button class="menu-btn" data-tab="arch-tab" id="btn-arch">
+            <i class="fa-solid fa-diagram-project"></i>
+            <span>Architecture & Docs</span>
+          </button>
+        </nav>
+        
+        <!-- Quick Stats footer in sidebar -->
+        <div class="sidebar-footer">
+          <div class="footer-stat">
+            <span class="stat-lbl">Active SOS Alerts</span>
+            <span class="stat-val red-text" id="sidebar-sos-count">0</span>
+          </div>
+          <div class="footer-stat">
+            <span class="stat-lbl">Active Responders</span>
+            <span class="stat-val green-text">24/25</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content Container -->
+      <main class="main-content">
+        
+        <!-- TAB 1: PHONE SIMULATOR -->
+        <section class="tab-pane active" id="simulator-tab">
+          <div class="simulator-layout">
+            
+            <!-- Instructions and controls -->
+            <div class="pane-instructions">
+              <h2>SENTRIYA Mobile App</h2>
+              <p>Experience the exact mobile client flow. Interact with the phone mockup to explore prevention triggers, safety settings, and live telemetry feeds.</p>
+              
+              <div class="interactive-controls">
+                <h3>Vulnerability & Anomaly Controls</h3>
+                <p class="control-help">Simulate hardware anomalies and environment changes that automatically trigger the AI risk detection engine.</p>
+                
+                <div class="control-group">
+                  <label>Simulate Sudden Device Shaking</label>
+                  <button class="control-action-btn" onclick="triggerShakeSimulation()">
+                    <i class="fa-solid fa-shake"></i> Shake Phone (Vibration Trigger)
+                  </button>
+                </div>
+                
+                <div class="control-group">
+                  <label>Simulate Voice Distress Phrase</label>
+                  <div class="voice-btns">
+                    <button class="control-action-btn" onclick="triggerVoiceSpeech('Help me')">"Help me"</button>
+                    <button class="control-action-btn" onclick="triggerVoiceSpeech('Emergency')">"Emergency"</button>
+                    <button class="control-action-btn" onclick="triggerVoiceSpeech('காப்பாத்துங்க')">"காப்பாத்துங்க (Tamil)"</button>
+                  </div>
+                </div>
+
+                <div class="control-group">
+                  <label>Simulate GPS Deviation</label>
+                  <button class="control-action-btn warning-btn" onclick="triggerRouteDeviation()">
+                    <i class="fa-solid fa-route"></i> Route Deviation Alert
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Visual Smartphone Container -->
+            <div class="phone-mockup">
+              <div class="phone-case">
+                <div class="phone-notch"></div>
+                <div class="phone-screen">
+                  
+                  <!-- SIM SCREEN 1: SPLASH -->
+                  <div class="sim-screen active" id="sim-splash">
+                    <div class="sim-logo-container">
+                      <div class="sim-logo-circle"><i class="fa-solid fa-shield-halved"></i></div>
+                      <h2 class="sim-brand-title">SENTRIYA</h2>
+                      <p class="sim-brand-tag">SENTRIYA Security Platform</p>
+                    </div>
+                  </div>
+
+                  <!-- SIM SCREEN 2: ONBOARDING -->
+                  <div class="sim-screen" id="sim-onboarding">
+                    <div class="sim-slider">
+                      <h3>Always Protected</h3>
+                      <p>Instant coordinates distribution, silent recordings, and certified legal evidence backups.</p>
+                      <div class="slide-dots">
+                        <span class="dot active"></span><span class="dot"></span><span class="dot"></span>
+                      </div>
+                    </div>
+                    <button class="sim-btn sim-primary-btn" onclick="goToSimScreen('sim-login')">Get Started</button>
+                  </div>
+
+                  <!-- SIM SCREEN 3: LOGIN -->
+                  <div class="sim-screen" id="sim-login">
+                    <div class="sim-form-header">
+                      <h3>Welcome to Shield</h3>
+                      <p>Sign in using registered credentials or access Emergency Bypass.</p>
+                    </div>
+                    <div class="sim-form">
+                      <input type="text" placeholder="Mobile / Email Address" class="sim-input" value="priyanka@gmail.com" readonly>
+                      <input type="password" placeholder="PIN / Password" class="sim-input" value="••••••••" readonly>
+                      <button class="sim-btn sim-primary-btn" onclick="handleSimLogin()">Sign In</button>
+                      <div class="sim-divider-text">OR</div>
+                      <button class="sim-btn sim-secondary-btn" onclick="handleSimLogin()">Emergency Quick Access</button>
+                    </div>
+                  </div>
+
+                  <!-- SIM SCREEN 4: DASHBOARD -->
+                  <div class="sim-screen" id="sim-dashboard">
+                    <div class="sim-header">
+                      <div class="sim-header-user">
+                        <span>Priyanka Sen</span>
+                        <div class="status-indicator online">Protected</div>
+                      </div>
+                      <i class="fa-regular fa-bell"></i>
+                    </div>
+
+                    <!-- SOS Emergency panic button -->
+                    <div class="sim-sos-zone">
+                      <button class="sim-sos-button" onclick="triggerSimSOS()">
+                        <span class="sos-glow"></span>
+                        <span class="sos-text">SOS</span>
+                      </button>
+                      <p class="sim-sos-hint">One-Tap Alert / Long Press for Silent Mode</p>
+                    </div>
+
+                    <div class="sim-actions-grid">
+                      <button class="action-card" onclick="goToSimScreen('sim-maps')">
+                        <i class="fa-solid fa-map-location-dot"></i>
+                        <span>Danger Map</span>
+                      </button>
+                      <button class="action-card" onclick="goToSimScreen('sim-child')">
+                        <i class="fa-solid fa-child"></i>
+                        <span>Child Safety</span>
+                      </button>
+                      <button class="action-card" onclick="goToSimScreen('sim-fake-call')">
+                        <i class="fa-solid fa-phone-flip"></i>
+                        <span>Fake Call</span>
+                      </button>
+                      <button class="action-card" onclick="goToSimScreen('sim-chatbot')">
+                        <i class="fa-solid fa-robot"></i>
+                        <span>AI Assistant</span>
+                      </button>
+                    </div>
+
+                    <div class="sim-tabs-footer">
+                      <button class="sim-footer-btn active"><i class="fa-solid fa-house"></i></button>
+                      <button class="sim-footer-btn" onclick="goToSimScreen('sim-maps')"><i class="fa-solid fa-map"></i></button>
+                      <button class="sim-footer-btn" onclick="goToSimScreen('sim-contacts')"><i class="fa-solid fa-users"></i></button>
+                      <button class="sim-footer-btn" onclick="goToSimScreen('sim-settings')"><i class="fa-solid fa-sliders"></i></button>
+                    </div>
+                  </div>
+
+                  <!-- SIM SCREEN 5: SOS ACTIVE -->
+                  <div class="sim-screen emergency-bg" id="sim-sos-active">
+                    <div class="active-sos-spinner">
+                      <div class="spinner-ring"></div>
+                      <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    
+                    <h2 class="danger-title">EMERGENCY ACTIVE</h2>
+                    <p class="danger-sub">Coordinates are being broadcasted to Control Room & Family</p>
+                    
+                    <div class="sim-telemetry-box">
+                      <div><i class="fa-solid fa-location-crosshairs"></i> Lat: <span id="sim-gps-lat">13.0827</span>, Lng: <span id="sim-gps-lng">80.2707</span></div>
+                      <div><i class="fa-solid fa-microphone"></i> Audio Recorder: <span class="badge-rec">ACTIVE</span></div>
+                    </div>
+
+                    <div class="sim-silent-box">
+                      <button class="silent-toggle-btn" onclick="toggleSilentSOSMode()">
+                        <i class="fa-solid fa-eye-slash"></i> Toggle Silent SOS (Fake Screen)
+                      </button>
+                    </div>
+
+                    <div class="sim-cancel-section">
+                      <label>Enter Security PIN to Abort:</label>
+                      <div class="pin-inputs">
+                        <input type="password" maxlength="4" placeholder="••••" id="sim-abort-pin" class="sim-pin-input">
+                      </div>
+                      <button class="sim-btn resolve-btn" onclick="resolveSimSOS()">Abort SOS</button>
+                    </div>
+                  </div>
+
+                  <!-- SIM SCREEN 6: DANGER MAP -->
+                  <div class="sim-screen" id="sim-maps">
+                    <div class="sim-screen-header">
+                      <button class="back-btn" onclick="goToSimScreen('sim-dashboard')"><i class="fa-solid fa-chevron-left"></i></button>
+                      <h3>Danger Zone Map</h3>
+                    </div>
+                    
+                    <!-- Small interactive simulated map viewport -->
+                    <div class="sim-map-viewport" id="sim-mini-map"></div>
+                    
+                    <div class="sim-map-legend">
+                      <div class="legend-item"><span class="legend-color unlit"></span> Unlit Street</div>
+                      <div class="legend-item"><span class="legend-color crime"></span> harassment Hotspot</div>
+                      <div class="legend-item"><span class="legend-color safe"></span> safe Zone Hub</div>
+                    </div>
+
+                    <div class="sim-map-report">
+                      <button class="sim-btn report-btn" onclick="openSimReportModal()">
+                        <i class="fa-solid fa-triangle-exclamation"></i> Report Local Hazard
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- SIM SCREEN 7: CHILD SAFETY MODE -->
+                  <div class="sim-screen" id="sim-child">
+                    <div class="sim-screen-header">
+                      <button class="back-btn" onclick="goToSimScreen('sim-dashboard')"><i class="fa-solid fa-chevron-left"></i></button>
+                      <h3>Child Safety</h3>
+                    </div>
+                    <div class="sim-scroll-content">
+                      <div class="child-status-card">
+                        <div class="child-avatar"><i class="fa-solid fa-face-smile"></i></div>
+                        <div>
+                          <h4>Diya Sen</h4>
+                          <span class="badge-status-green">Inside Safe Zone</span>
+                        </div>
+                      </div>
+
+                      <div class="geofence-details">
+                        <h5>School Geofence Boundary</h5>
+                        <p>Route monitored: Home to Central School</p>
+                        <div class="geofence-meters">Radius: 300m</div>
+                      </div>
+
+                      <div class="sim-info-block">
+                        <i class="fa-solid fa-mobile-screen"></i>
+                        <div>
+                          <strong>Pairing Token</strong>
+                          <span>KID-992-123</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- SIM SCREEN 8: FAKE CALL -->
+                  <div class="sim-screen" id="sim-fake-call">
+                    <div class="sim-screen-header">
+                      <button class="back-btn" onclick="goToSimScreen('sim-dashboard')"><i class="fa-solid fa-chevron-left"></i></button>
+                      <h3>Fake Call Escape</h3>
+                    </div>
+                    <div class="sim-scroll-content">
+                      <p class="sim-info-txt">Setup a realistic incoming call overlay to easily excuse yourself from uncomfortable interactions.</p>
+                      
+                      <div class="fake-call-form">
+                        <label>Caller Name:</label>
+                        <input type="text" id="fake-caller-name" value="Father" class="sim-input">
+                        
+                        <label>Delay Interval:</label>
+                        <select id="fake-call-delay" class="sim-input">
+                          <option value="5">5 Seconds</option>
+                          <option value="15">15 Seconds</option>
+                          <option value="30">30 Seconds</option>
+                        </select>
+
+                        <button class="sim-btn sim-primary-btn" onclick="startFakeCallTimer()">Schedule Call</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- SIM SCREEN 9: CHATBOT ASSISTANT -->
+                  <div class="sim-screen" id="sim-chatbot">
+                    <div class="sim-screen-header">
+                      <button class="back-btn" onclick="goToSimScreen('sim-dashboard')"><i class="fa-solid fa-chevron-left"></i></button>
+                      <h3>AI Safety Bot</h3>
+                    </div>
+                    <div class="chat-container">
+                      <div class="chat-history" id="chat-history-log">
+                        <div class="chat-bubble bot">Hello! I am SENTRIYA AI Assistant. Ask me about self-defense tips, legal rights, or nearby safe shelters.</div>
+                      </div>
+                      <div class="chat-input-row">
+                        <input type="text" id="chat-input-field" placeholder="Ask something..." onkeypress="handleChatKey(event)">
+                        <button onclick="sendChatMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- SIM SCREEN 10: TRUSTED CONTACTS -->
+                  <div class="sim-screen" id="sim-contacts">
+                    <div class="sim-screen-header">
+                      <button class="back-btn" onclick="goToSimScreen('sim-dashboard')"><i class="fa-solid fa-chevron-left"></i></button>
+                      <h3>Trusted Contacts</h3>
+                    </div>
+                    <div class="sim-scroll-content">
+                      <div class="contact-item">
+                        <div class="contact-initials">AS</div>
+                        <div class="contact-info">
+                          <strong>Anand Sen (Father)</strong>
+                          <span>+91 94440 54321</span>
+                        </div>
+                        <span class="contact-priority">Priority 1</span>
+                      </div>
+                      <div class="contact-item">
+                        <div class="contact-initials">MS</div>
+                        <div class="contact-info">
+                          <strong>Maya Sen (Mother)</strong>
+                          <span>+91 94440 54322</span>
+                        </div>
+                        <span class="contact-priority">Priority 2</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- SIM SCREEN 11: SETTINGS -->
+                  <div class="sim-screen" id="sim-settings">
+                    <div class="sim-screen-header">
+                      <button class="back-btn" onclick="goToSimScreen('sim-dashboard')"><i class="fa-solid fa-chevron-left"></i></button>
+                      <h3>App Settings</h3>
+                    </div>
+                    <div class="sim-scroll-content">
+                      <div class="settings-group">
+                        <h4>Security Hardware Triggers</h4>
+                        <div class="settings-toggle">
+                          <span>Physical Shake SOS Trigger</span>
+                          <input type="checkbox" id="chk-shake" checked onchange="toggleShakeConfig(this)">
+                        </div>
+                        <div class="settings-toggle">
+                          <span>Voice Activation (Background Listener)</span>
+                          <input type="checkbox" id="chk-voice" checked onchange="toggleVoiceConfig(this)">
+                        </div>
+                      </div>
+                      
+                      <div class="settings-group">
+                        <h4>Application Language</h4>
+                        <div class="settings-toggle">
+                          <span>Preferred Language</span>
+                          <select class="sim-input" style="margin-bottom:0; width:120px;" onchange="changeLanguage(this.value)">
+                            <option value="tamil">தமிழ் (Tamil)</option>
+                            <option value="english" selected>English</option>
+                            <option value="hindi">हिन्दी (Hindi)</option>
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- SIM OVERLAY SCREEN: FAKE CALL RINGING -->
+                  <div class="sim-overlay-screen" id="sim-ringing-overlay">
+                    <div class="ringing-caller-info">
+                      <i class="fa-solid fa-user-large"></i>
+                      <h2 id="ringing-caller-name">Father</h2>
+                      <span>SENTRIYA Safe Call Link</span>
+                    </div>
+                    <div class="ringing-actions">
+                      <button class="call-btn decline" onclick="declineFakeCall()"><i class="fa-solid fa-phone-slash"></i></button>
+                      <button class="call-btn accept" onclick="acceptFakeCall()"><i class="fa-solid fa-phone"></i></button>
+                    </div>
+                  </div>
+
+                  <!-- SIM OVERLAY SCREEN: INCIDENT REPORT MODAL -->
+                  <div class="sim-overlay-screen" id="sim-report-overlay">
+                    <div class="sim-screen-header">
+                      <button class="back-btn" onclick="closeSimReportModal()"><i class="fa-solid fa-xmark"></i></button>
+                      <h3>Report Hazard</h3>
+                    </div>
+                    <div class="sim-form" style="padding: 15px;">
+                      <label>Hazard Category:</label>
+                      <select id="report-category" class="sim-input">
+                        <option value="UNLIT_STREET">Unlit Street/Walkway</option>
+                        <option value="HARASSMENT_HOTSPOT">Harassment Spot</option>
+                        <option value="COMMUNITY_WARNING">Suspicious Activity</option>
+                      </select>
+                      
+                      <label>Short Description:</label>
+                      <textarea id="report-description" class="sim-input" rows="3" style="height:auto; font-family:inherit;" placeholder="Describe what makes this location unsafe..."></textarea>
+                      
+                      <button class="sim-btn sim-primary-btn" onclick="submitSimReport()">Submit Report</button>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- TAB 2: POLICE DISPATCH PORTAL -->
+        <section class="tab-pane" id="police-tab">
+          <div class="grid-layout-portal">
+            
+            <!-- Left: SOS Incident Alerts Feed -->
+            <div class="portal-panel panel-feed">
+              <div class="panel-header">
+                <h2><i class="fa-solid fa-bell"></i> Active Dispatch Emergency Feed</h2>
+                <span class="active-badge" id="active-alert-counter">0 Active Alerts</span>
+              </div>
+              <div class="alerts-feed-list" id="police-alert-list">
+                <div class="feed-empty-state">
+                  <i class="fa-solid fa-circle-check"></i>
+                  <p>All clear. No active distress signals reported.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Live Geolocation Map & Evidence Drawer -->
+            <div class="portal-panel panel-map">
+              <div class="panel-header">
+                <h2><i class="fa-solid fa-location-dot"></i> Live Tracking Dispatch Map</h2>
+                <div class="map-actions">
+                  <button class="action-btn-small" onclick="focusOnActiveSOS()"><i class="fa-solid fa-crosshairs"></i> Target Victim</button>
+                </div>
+              </div>
+              <div class="map-wrapper">
+                <div id="police-control-map" style="width: 100%; height: 100%;"></div>
+              </div>
+              
+              <!-- Evidence & Victim profile overlay (populates when alert is clicked) -->
+              <div class="evidence-drawer" id="evidence-drawer-panel">
+                <h3>Incident Case Files: Alert ID <span id="evidence-alert-id">-</span></h3>
+                <div class="evidence-grid">
+                  <div class="evidence-item">
+                    <strong>Victim Name:</strong>
+                    <span id="evidence-victim-name">-</span>
+                  </div>
+                  <div class="evidence-item">
+                    <strong>Contact Phone:</strong>
+                    <span id="evidence-victim-phone">-</span>
+                  </div>
+                  <div class="evidence-item">
+                    <strong>GPS Coordinates:</strong>
+                    <span id="evidence-victim-gps">-</span>
+                  </div>
+                  <div class="evidence-item">
+                    <strong>Trigger Source:</strong>
+                    <span id="evidence-victim-trigger">-</span>
+                  </div>
+                </div>
+                
+                <div class="evidence-recordings">
+                  <h4>Tamper-Proof Audio/Video Recordings</h4>
+                  <div class="recording-logs-row">
+                    <div class="rec-card">
+                      <i class="fa-solid fa-music"></i>
+                      <div>
+                        <strong>Emergency Audio Stream (Encrypted)</strong>
+                        <span>Hash: sha256_e3b0c442...</span>
+                      </div>
+                      <button class="action-btn-small" onclick="simulateEvidenceDecrypt()"><i class="fa-solid fa-unlock"></i> Decrypt & Listen</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+        </section>
+
+        <!-- TAB 3: NGO COUNSEL SUPPORT DESK -->
+        <section class="tab-pane" id="ngo-tab">
+          <div class="grid-layout-ngo">
+            
+            <!-- Counseling Chat Interface -->
+            <div class="portal-panel ngo-chat-panel">
+              <div class="panel-header">
+                <h2><i class="fa-solid fa-comments"></i> NGO Live Counsel Chat</h2>
+              </div>
+              <div class="ngo-chat-split">
+                
+                <!-- Counsel Chat Sidebar list -->
+                <div class="ngo-conversations">
+                  <div class="conv-item active">
+                    <div class="conv-avatar">PS</div>
+                    <div class="conv-details">
+                      <strong>Priyanka Sen</strong>
+                      <span>Help Desk Intake Form</span>
+                    </div>
+                  </div>
+                  <div class="conv-item">
+                    <div class="conv-avatar">JK</div>
+                    <div class="conv-details">
+                      <strong>Jyoti Kumari</strong>
+                      <span>Counseling follow-up</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Active counseling conversation -->
+                <div class="ngo-chat-area">
+                  <div class="ngo-chat-messages" id="ngo-counsel-chat-messages">
+                    <div class="counsel-message client">
+                      <strong>Priyanka:</strong> I was walking home near Mount Road and got nervous because the subway was unlit. I triggered a check-in.
+                    </div>
+                    <div class="counsel-message advisor">
+                      <strong>Snehidhi Advisor:</strong> We see your route check-in. Our nearby verified rescue volunteers are notified. Keep moving towards the safe zone hub on Mount Road, a volunteer is heading near that crossing.
+                    </div>
+                  </div>
+                  <div class="ngo-chat-input">
+                    <input type="text" id="ngo-input-field" placeholder="Reply to client..." onkeypress="handleNgoChatKey(event)">
+                    <button onclick="sendNgoChatMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Resource Lookup Tables -->
+            <div class="portal-panel ngo-shelter-panel">
+              <div class="panel-header">
+                <h2><i class="fa-solid fa-house-chimney-medical"></i> Safe Shelter & Helpline Index</h2>
+              </div>
+              <div class="ngo-table-container">
+                <table class="ngo-table">
+                  <thead>
+                    <tr>
+                      <th>Shelter Name</th>
+                      <th>Location</th>
+                      <th>Beds Available</th>
+                      <th>Contact Helpline</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Snehidhi Rescue Shelter</td>
+                      <td>Mount Road, Chennai</td>
+                      <td>8 / 15</td>
+                      <td>+91 98410 98765</td>
+                    </tr>
+                    <tr>
+                      <td>Government Women's Shelter</td>
+                      <td>Egmore, Chennai</td>
+                      <td>12 / 30</td>
+                      <td>+91 44281 92831</td>
+                    </tr>
+                    <tr>
+                      <td>Grace Child Welfare Home</td>
+                      <td>Adyar, Chennai</td>
+                      <td>5 / 10</td>
+                      <td>+91 94440 11223</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- TAB 4: SUPER ADMIN CONSOLE -->
+        <section class="tab-pane" id="admin-tab">
+          
+          <!-- Admin Dashboard Grid Cards -->
+          <div class="admin-grid-top">
+            <div class="admin-stat-card">
+              <span class="card-icon"><i class="fa-solid fa-triangle-exclamation"></i></span>
+              <div>
+                <h3>Total SOS Signals</h3>
+                <span class="stat-count" id="admin-total-sos">142</span>
+              </div>
+            </div>
+            <div class="admin-stat-card">
+              <span class="card-icon green"><i class="fa-solid fa-clock"></i></span>
+              <div>
+                <h3>Avg Response Time</h3>
+                <span class="stat-count">4.2 Minutes</span>
+              </div>
+            </div>
+            <div class="admin-stat-card">
+              <span class="card-icon orange"><i class="fa-solid fa-user-check"></i></span>
+              <div>
+                <h3>Verified Volunteers</h3>
+                <span class="stat-count">389</span>
+              </div>
+            </div>
+            <div class="admin-stat-card">
+              <span class="card-icon"><i class="fa-solid fa-map-location-dot"></i></span>
+              <div>
+                <h3>Active Hazard Zones</h3>
+                <span class="stat-count" id="admin-danger-zones-count">4</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-layout-admin">
+            
+            <!-- Left: Risk Heatmap / Danger Zone Moderation -->
+            <div class="portal-panel admin-left-panel">
+              <div class="panel-header">
+                <h2><i class="fa-solid fa-map"></i> Danger Zone Moderation Dashboard</h2>
+              </div>
+              <div class="admin-table-container">
+                <table class="admin-table" id="admin-hazard-table">
+                  <thead>
+                    <tr>
+                      <th>Hazard Name</th>
+                      <th>Type</th>
+                      <th>Risk Index</th>
+                      <th>Coords</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <!-- Populated dynamically via admin.js -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Right: Volunteer Vetting Queue -->
+            <div class="portal-panel admin-right-panel">
+              <div class="panel-header">
+                <h2><i class="fa-solid fa-user-shield"></i> Community Volunteer Verification</h2>
+              </div>
+              <div class="volunteer-vet-list">
+                <div class="volunteer-vet-card" id="vol-card-1">
+                  <div class="vol-info">
+                    <strong>Rohan Das</strong>
+                    <span>Applied for: Chennai Central Volunteer</span>
+                    <a href="#" class="proof-link"><i class="fa-solid fa-file-pdf"></i> ID_Proof_Rohan.pdf</a>
+                  </div>
+                  <div class="vol-actions">
+                    <button class="vol-btn accept" onclick="vetVolunteer(1, true)">Verify</button>
+                    <button class="vol-btn reject" onclick="vetVolunteer(1, false)">Decline</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- TAB 5: ARCHITECTURE & DOCUMENTS -->
+        <section class="tab-pane" id="arch-tab">
+          <div class="arch-panel">
+            <h2>SENTRIYA Enterprise Cloud Architecture</h2>
+            <p>A production-ready blueprint built on high-availability cloud microservices, load-balanced real-time sockets, and end-to-end evidence encryption.</p>
+            
+            <div class="arch-diagram-container">
+              <!-- Render high-quality SVG architecture diagram inline -->
+              <svg width="100%" height="320" viewBox="0 0 1000 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Gradients Definitions -->
+                <defs>
+                  <linearGradient id="blueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#1E3C72" />
+                    <stop offset="100%" stop-color="#2A5298" />
+                  </linearGradient>
+                  <linearGradient id="redGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#D31027" />
+                    <stop offset="100%" stop-color="#EA384D" />
+                  </linearGradient>
+                  <linearGradient id="darkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#0F0F12" />
+                    <stop offset="100%" stop-color="#1E1E24" />
+                  </linearGradient>
+                  <linearGradient id="purpleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#4E0D59" />
+                    <stop offset="100%" stop-color="#7B1FA2" />
+                  </linearGradient>
+                  <linearGradient id="greenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#11998E" />
+                    <stop offset="100%" stop-color="#38EF7D" />
+                  </linearGradient>
+                </defs>
+
+                <!-- Box 1: Mobile App -->
+                <rect x="20" y="80" width="160" height="120" rx="8" fill="url(#redGrad)" stroke="#FF5364" stroke-width="2"/>
+                <text x="100" y="130" fill="#FFFFFF" font-family="Outfit" font-size="14" font-weight="bold" text-anchor="middle">Mobile Apps</text>
+                <text x="100" y="150" fill="#FFFFFF" font-family="Inter" font-size="11" text-anchor="middle">React Native / iOS & Android</text>
+                <text x="100" y="170" fill="#FFFFFF" font-family="Inter" font-size="10" opacity="0.8" text-anchor="middle">AES Evidence + GPS</text>
+
+                <!-- Arrow 1: https / sockets -->
+                <path d="M180 120 L260 120" stroke="#FF3344" stroke-width="2" marker-end="url(#arrow)"/>
+                <text x="220" y="110" fill="#8A8A93" font-family="Inter" font-size="10" text-anchor="middle">WebSocket / REST</text>
+
+                <!-- Box 2: API Gateway / Reverse Proxy -->
+                <rect x="260" y="50" width="200" height="220" rx="8" fill="url(#darkGrad)" stroke="#3A3A40" stroke-width="2"/>
+                <text x="360" y="90" fill="#FF3344" font-family="Outfit" font-size="14" font-weight="bold" text-anchor="middle">Nginx Ingress Gateway</text>
+                
+                <!-- Sub-items inside API Gateway -->
+                <rect x="280" y="120" width="160" height="40" rx="4" fill="#31313A"/>
+                <text x="360" y="145" fill="#FFFFFF" font-family="Inter" font-size="11" text-anchor="middle" font-weight="bold">Express Clusters</text>
+                
+                <rect x="280" y="180" width="160" height="40" rx="4" fill="#31313A"/>
+                <text x="360" y="205" fill="#FFFFFF" font-family="Inter" font-size="11" text-anchor="middle" font-weight="bold">Socket.io (Realtime)</text>
+
+                <!-- Arrow 2: To Redis -->
+                <path d="M460 200 L560 200" stroke="#8A8A93" stroke-width="2"/>
+                <text x="510" y="190" fill="#8A8A93" font-family="Inter" font-size="10" text-anchor="middle">Redis PubSub</text>
+
+                <!-- Box 3: Redis Caching -->
+                <rect x="560" y="160" width="140" height="80" rx="8" fill="url(#purpleGrad)" stroke="#9C27B0" stroke-width="2"/>
+                <text x="630" y="200" fill="#FFFFFF" font-family="Outfit" font-size="13" font-weight="bold" text-anchor="middle">Redis Cache</text>
+                <text x="630" y="218" fill="#FFFFFF" font-family="Inter" font-size="10" opacity="0.8" text-anchor="middle">Scale Realtime GPS</text>
+
+                <!-- Arrow 3: To DB -->
+                <path d="M460 140 L560 140" stroke="#8A8A93" stroke-width="2"/>
+                
+                <!-- Box 4: PostgreSQL Database -->
+                <rect x="560" y="50" width="140" height="90" rx="8" fill="url(#blueGrad)" stroke="#3F51B5" stroke-width="2"/>
+                <text x="630" y="90" fill="#FFFFFF" font-family="Outfit" font-size="13" font-weight="bold" text-anchor="middle">PostgreSQL DB</text>
+                <text x="630" y="108" fill="#FFFFFF" font-family="Inter" font-size="10" opacity="0.8" text-anchor="middle">PostGIS Extensions</text>
+
+                <!-- Box 5: S3 Storage & Twilio Gateways -->
+                <rect x="780" y="50" width="180" height="220" rx="8" fill="url(#greenGrad)" stroke="#4CAF50" stroke-width="2"/>
+                <text x="870" y="90" fill="#FFFFFF" font-family="Outfit" font-size="14" font-weight="bold" text-anchor="middle">External Services</text>
+
+                <!-- Items inside External -->
+                <rect x="795" y="120" width="150" height="35" rx="4" fill="#31313A" opacity="0.8"/>
+                <text x="870" y="142" fill="#FFFFFF" font-family="Inter" font-size="11" text-anchor="middle">Twilio SMS Gateway</text>
+
+                <rect x="795" y="165" width="150" height="35" rx="4" fill="#31313A" opacity="0.8"/>
+                <text x="870" y="187" fill="#FFFFFF" font-family="Inter" font-size="11" text-anchor="middle">Firebase Cloud Push</text>
+
+                <rect x="795" y="210" width="150" height="35" rx="4" fill="#31313A" opacity="0.8"/>
+                <text x="870" y="232" fill="#FFFFFF" font-family="Inter" font-size="11" text-anchor="middle">AWS S3 (Encrypted S3)</text>
+
+                <!-- Arrows connecting gateway to external integrations -->
+                <path d="M700 95 L780 95" stroke="#8A8A93" stroke-width="2"/>
+                <path d="M700 200 L780 200" stroke="#8A8A93" stroke-width="2"/>
+
+                <!-- Markers for Arrows -->
+                <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="#FF3344" />
+                </marker>
+              </svg>
+            </div>
+
+            <div class="doc-links-box">
+              <h3>Technical Project Manuals</h3>
+              <ul class="doc-links">
+                <li><a href="file:///c:/Users/Nithyananthan/Desktop/Women_Safety_Mobile_App/docs/API_DOCUMENTATION.md"><i class="fa-solid fa-code"></i> API Endpoints & Websocket Protocols</a></li>
+                <li><a href="file:///c:/Users/Nithyananthan/Desktop/Women_Safety_Mobile_App/docs/DEPLOYMENT_GUIDE.md"><i class="fa-solid fa-server"></i> Server Deployment & Redis Scaling Rules</a></li>
+                <li><a href="file:///c:/Users/Nithyananthan/Desktop/Women_Safety_Mobile_App/docs/COMPLIANCE_GUIDE.md"><i class="fa-solid fa-file-shield"></i> Security and Child Privacy (GDPR/DPDP) Guides</a></li>
+              </ul>
+            </div>
+
+          </div>
+        </section>
+
+      </main>
+
+    </div>
+
+  </div>
+
+  <!-- Leaflet Map Script -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  
+  <!-- Core Dashboards Logic Scripts -->
+  <script src="js/app.js"></script>
+  <script src="js/simulator.js"></script>
+  <script src="js/police.js"></script>
+  <script src="js/ngo.js"></script>
+  <script src="js/admin.js"></script>
+
+</body>
+</html>
+

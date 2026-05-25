@@ -1,0 +1,41 @@
+﻿{
+  "expo": {
+    "name": "SENTRIYA",
+    "slug": "sentriya",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0F0F12"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.nskgroups.shield",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "SENTRIYA requires your location to display danger zones and share safety tracking.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "SENTRIYA requires background location access to track you in real-time when an SOS alert is active.",
+        "NSMicrophoneUsageDescription": "SENTRIYA requires microphone access to record safety evidence and detect distress voice activation phrases.",
+        "NSCameraUsageDescription": "SENTRIYA requires camera access to capture evidence photos/videos during emergencies."
+      }
+    },
+    "android": {
+      "package": "com.nskgroups.shield",
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION",
+        "RECORD_AUDIO",
+        "CAMERA",
+        "WAKE_LOCK",
+        "RECEIVE_BOOT_COMPLETED"
+      ]
+    }
+  }
+}
+
